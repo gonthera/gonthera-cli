@@ -1,3 +1,11 @@
+## >2.2.3 - 21-12-2026
+
+### Novas funcionalidades
+* Endpoints customizados aceitam `PUT` e `DELETE` em Java, .NET e Node. `PUT` lê JSON no corpo quando há entradas; `DELETE` lê os parâmetros da query string. O OpenAPI do Node descreve os dois métodos.
+
+### Correções
+* O DDL PostgreSQL de `ManyToMany` usa o tipo e a coluna de cada PK referenciada, sem auto incremento nas FKs. Também deixa de emitir uma FK sobre a coleção na tabela da entidade.
+
 ## >2.2.2 - 23-11-2026
 
 ### Correção de segurança — dependências sem uso

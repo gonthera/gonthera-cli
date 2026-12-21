@@ -103,7 +103,9 @@ public class GenerateSQL {
         AtomicReference<String> fkFields = new AtomicReference<>("");
         entities.forEach(item -> {
             item.getEntityFields().forEach(field -> {
-                if(field.getRelationShips() != null && !field.getRelationShips().getRelationShip().equals("") && !field.getRelationShips().isBidirectional()){
+                if(field.getRelationShips() != null && !field.getRelationShips().getRelationShip().equals("")
+                        && !field.getRelationShips().getRelationShip().equalsIgnoreCase("ManyToMany")
+                        && !field.getRelationShips().isBidirectional()){
 
                     var entity = entityReference.stream().filter(obj -> obj.getEntityName().equals(field.getFieldProperties().getFieldType())).findFirst();
 
@@ -155,8 +157,6 @@ public class GenerateSQL {
 
     private static String generateTableRelation(EntityFields field, Entities entity, String model, List<Entities> entities){
 
-        var joinTable = "";
-
         var entityRelation = getEntity(entities,field.getFieldProperties().getFieldType());
 
         var name = splitByUppercase(entity.getEntityName()).concat("_")
@@ -166,14 +166,15 @@ public class GenerateSQL {
         var joinColumn = splitByUppercase(entity.getEntityName()).concat("_id");
         var inverseJoinColumn = splitByUppercase(field.getFieldProperties().getFieldType()).concat("_id");
 
-        joinTable = model.replaceAll("<<tableName>>",name)
-                .replaceAll("<<joinColumns>>",joinColumn)
-                .replaceAll("<<inverseJoinColumns>>",inverseJoinColumn)
-                .replaceAll("<<fieldInverseColumnId>>",getPkEntity(entityRelation))
-                .replaceAll("<<fieldColumnId>>",getPkEntity(entity))
-                .replaceAll("<<entityJoinColumns>>",getTableName(entityRelation))
-                .replaceAll("<<entityInverseJoinColumns>>", getTableName(entity));
-
-        return joinTable.trim();
+        return model.replace("<<tableName>>",name)
+                .replace("<<joinColumns>>",joinColumn)
+                .replace("<<inverseJoinColumns>>",inverseJoinColumn)
+                .replace("<<joinColumnType>>",FieldsMapper.getFieldTypeDb(entity.getEntityName()))
+                .replace("<<inverseJoinColumnType>>",FieldsMapper.getFieldTypeDb(entityRelation.getEntityName()))
+                .replace("<<joinPrimaryKey>>",getPkEntity(entity))
+                .replace("<<inverseJoinPrimaryKey>>",getPkEntity(entityRelation))
+                .replace("<<joinTableReference>>",splitByUppercase(getTableName(entity)))
+                .replace("<<inverseJoinTableReference>>",splitByUppercase(getTableName(entityRelation)))
+                .trim();
     }
 }

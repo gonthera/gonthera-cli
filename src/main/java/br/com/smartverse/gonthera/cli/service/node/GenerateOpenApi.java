@@ -22,7 +22,7 @@ import static br.com.smartverse.gonthera.cli.service.node.NodeCommon.primaryKey;
 
 public final class GenerateOpenApi {
 
-    private static final String VERSION = "2.1.3";
+    private static final String VERSION = "2.2.3";
 
     private GenerateOpenApi() {
     }
@@ -230,9 +230,9 @@ public final class GenerateOpenApi {
             operation.put("x-permission-resource", endpoint.getPermissions().getResource());
             operation.put("x-permissions", endpoint.getPermissions().getPremissions());
         }
-        if ("get".equals(method)) {
+        if (endpoint.usesQueryParameters()) {
             operation.put("parameters", endpointParameters(endpoint.getMetadata().getInput(), project));
-        } else {
+        } else if (!endpoint.getMetadata().getInput().isEmpty()) {
             operation.put("requestBody", requestBody(ref(name + "Input")));
         }
         @SuppressWarnings("unchecked")

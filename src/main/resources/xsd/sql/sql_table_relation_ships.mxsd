@@ -1,8 +1,8 @@
 CREATE TABLE IF NOT EXISTS <<tableName>>(
-    <<joinColumns>> UUID,
-    <<inverseJoinColumns>>  UUID,
+    <<joinColumns>> <<joinColumnType>>,
+    <<inverseJoinColumns>> <<inverseJoinColumnType>>,
     PRIMARY KEY (<<joinColumns>>, <<inverseJoinColumns>>),
-    FOREIGN KEY (<<joinColumns>>) REFERENCES <<entityInverseJoinColumns>>(<<fieldInverseColumnId>>),
-    FOREIGN KEY (<<inverseJoinColumns>>) REFERENCES <<entityJoinColumns>>(<<fieldColumnId>>)
+    FOREIGN KEY (<<joinColumns>>) REFERENCES <<joinTableReference>>(<<joinPrimaryKey>>),
+    FOREIGN KEY (<<inverseJoinColumns>>) REFERENCES <<inverseJoinTableReference>>(<<inverseJoinPrimaryKey>>)
 );
 

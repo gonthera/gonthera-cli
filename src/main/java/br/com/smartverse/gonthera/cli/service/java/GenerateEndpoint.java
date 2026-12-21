@@ -53,20 +53,15 @@ public class GenerateEndpoint {
     }
 
     private static String setParameterInput(Endpoints endpoints, String fileName){
-        if(!validRequestOrResponseData(endpoints.getMetadata().getInput())){
-
-            var request = setRequest(endpoints);
-            if(request.contains("RequestBody")){
-                request =  request.concat(firstCharacterUpperCase(fileName)+ "Input input");
-            } else {
-                request = setRequestParam(endpoints);
-            }
-            return request;
-        } else {
-            // Aqui é caso não possua nenhum parametro de entrada, ai seta o objeto RequestData como padrão
-            //(DOCUMENTAR)
-            return setRequest(endpoints).concat("RequestData input");
+        var input = endpoints.getMetadata().getInput();
+        if(input.isEmpty()){
+            return "";
         }
+        if(validRequestOrResponseData(input)){
+            return endpoints.usesQueryParameters() ? "@RequestParam RequestData input" : "@RequestBody RequestData input";
+        }
+        return endpoints.usesQueryParameters() ? setRequestParam(endpoints)
+                : "@RequestBody " + firstCharacterUpperCase(fileName) + "Input input";
     }
 
     private static String setRequestParam(Endpoints endpoints) {
@@ -97,10 +92,6 @@ public class GenerateEndpoint {
         } else {
             return !endpoints.getMetadata().getOutput().isEmpty() ?  "ResponseData" : "?";
         }
-    }
-
-    private static String setRequest(Endpoints endpoints){
-        return endpoints.getHttpMethod().equals("GET") ? "@RequestParam " : "@RequestBody ";
     }
 
     private static String[] isAnonimous(Metadata metadata) {

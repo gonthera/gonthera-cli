@@ -325,7 +325,7 @@ Um tipo que não seja primitivo nem enum é tratado como entidade: `FooEntity`/`
 ```
 
 - `metadata.input` e `metadata.output` devem existir, mesmo vazios;
-- use `GET` ou `POST`; outras strings podem produzir código inválido;
+- use `GET`, `POST`, `PUT` ou `DELETE`. `GET` e `DELETE` leem a query string; `POST` e `PUT` recebem JSON no corpo quando há entradas;
 - Java gera uma interface por endpoint e ignora `grouper`;
 - .NET usa `grouper` para reunir métodos em uma classe `*Primitive`; use `""` quando não houver grupo;
 - `metadata.anonymous: true` gera a anotação própria `<mainPackage>.authorization.stereotype.Anonymous` no Java ou `[AllowAnonymous]` no .NET;
@@ -868,6 +868,8 @@ Desde a 2.2.1, o contexto .NET recebe opções via DI e não referencia `DataOnB
 
 O SQL é direcionado a PostgreSQL. Ele gera tabelas, PKs, FKs e tabelas de junção Many-to-Many. Para Node com `database.provider: "MONGODB"`, ele não é gerado e um `postgree.sql` anterior é removido. Não há migrations incrementais: no PostgreSQL o arquivo é recriado por completo, enquanto MongoDB usa `prisma db push`.
 
+Desde a 2.2.3, as FKs das junções `ManyToMany` usam o tipo base da respectiva PK, sem auto incremento. Uma junção entre PKs inteira e UUID gera colunas `integer` e `uuid`.
+
 `resources.json` contém:
 
 - CRUD (`CREATE`, `VIEW`, `UPDATE`, `DELETE`) para cada entidade;
@@ -889,7 +891,6 @@ O SQL é direcionado a PostgreSQL. Ele gera tabelas, PKs, FKs e tabelas de junç
 - `onlyDTO` não é respeitado pelo gerador .NET.
 - a validação identifica erros estruturais e semânticos do contrato, mas não compila nem executa o código gerado;
 - o mapeamento de nullable .NET contém condições frágeis e pode produzir tipos inesperados;
-- o gerador de endpoint .NET possui verificações inconsistentes entre método e HTTP method;
 - alguns templates possuem imports/namespaces específicos da infraestrutura PotatoTech/DataOn;
 - arquivos são escritos com `CREATE`, sem `TRUNCATE_EXISTING`; a limpeza do diretório reduz esse risco para fontes, mas arquivos de recursos dependem do `dropFile` anterior;
 - a geração SQL assume campos e metadados válidos e pode falhar para entidade vazia ou relacionamento incompleto.

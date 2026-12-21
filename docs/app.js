@@ -28,8 +28,8 @@
     components: { CodeBlock },
     data() {
       return {
-        documentationVersion: '2.2.2',
-        currentVersion: '2.2.2',
+        documentationVersion: '2.2.3',
+        currentVersion: '2.2.3',
         selectedLanguage: 'java',
         activeSection: 'inicio',
         mobileNavOpen: false,
@@ -60,7 +60,7 @@
             { id: 'estrutura', label: 'Aplicação e arquivos' }
           ]},
           { label: 'Obter', items: [
-            { id: 'downloads', label: 'Downloads', badge: '2.2.2' }
+            { id: 'downloads', label: 'Downloads', badge: '2.2.3' }
           ]}
         ],
         projectProperties: [
@@ -196,13 +196,13 @@ Content-Type: application/json
               { title: 'JPA maduro', text: 'Relacionamentos bidirecionais, autorrelações, filtros e projeções.' },
               { title: 'Segurança integrada', text: 'JWT, permissões, endpoints anônimos e contexto de tenant.' }
             ],
-            installTitle: 'Configure o plugin Maven', installText: 'Use a versão 2.2.2. O bloco executions abaixo é necessário: apenas declarar o plugin não gera código no build. Ele gera Java em target antes de compilar, sem o sufixo _gen nos pacotes. Atualize os imports ao migrar.', installLang: 'xml',
+            installTitle: 'Configure o plugin Maven', installText: 'Use a versão 2.2.3. O bloco executions abaixo é necessário: apenas declarar o plugin não gera código no build. Ele gera Java em target antes de compilar, sem o sufixo _gen nos pacotes. Atualize os imports ao migrar.', installLang: 'xml',
             install: `<build>
   <plugins>
     <plugin>
       <groupId>br.com.smartverse</groupId>
       <artifactId>gonthera-cli</artifactId>
-      <version>2.2.2</version>
+      <version>2.2.3</version>
       <executions>
         <execution>
           <id>generate-gonthera-sources</id>
@@ -219,8 +219,8 @@ mvn clean compile
 mvn generate-sources
 
 # Alternativa com o JAR
-java -jar gonthera-cli-2.2.2.jar --validate
-java -jar gonthera-cli-2.2.2.jar`,
+java -jar gonthera-cli-2.2.3.jar --validate
+java -jar gonthera-cli-2.2.3.jar`,
             project: `{
   "mainPackage": "com.example.customer",
   "projectName": "customer-service",
@@ -291,7 +291,7 @@ public class CustomerService {
 }
 
 // metadata.anonymous: true adiciona @Anonymous ao método.`,
-            endpointNotes: ['input e output devem sempre existir no contrato.', 'O gerador aceita endpoints GET e POST.', 'grouper organiza métodos relacionados.', 'Permissões e @Anonymous integram o endpoint à segurança gerada.'],
+            endpointNotes: ['input e output devem sempre existir no contrato.', 'GET e DELETE usam query string; POST e PUT aceitam JSON no corpo.', 'grouper organiza métodos relacionados.', 'Permissões e @Anonymous integram o endpoint à segurança gerada.'],
             queryLang: 'http',
             queryExample: `GET /customer?size=20&offset=1
   &filter=name eq geo and profile notNull
@@ -360,8 +360,8 @@ SECRET_JWT: \${SECRET_JWT}`,
             installTitle: 'Execute o JAR pelo npm', installText: 'Coloque o JAR em um caminho estável e registre os scripts no package.json.', installLang: 'json',
             install: `{
   "scripts": {
-    "gonthera-cli": "java -jar ./tools/gonthera-cli-2.2.2.jar",
-    "gonthera-validate": "java -jar ./tools/gonthera-cli-2.2.2.jar --validate",
+    "gonthera-cli": "java -jar ./tools/gonthera-cli-2.2.3.jar",
+    "gonthera-validate": "java -jar ./tools/gonthera-cli-2.2.3.jar --validate",
     "prisma:validate": "prisma validate",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
@@ -560,19 +560,19 @@ RABBITMQ_EXCHANGE=customer.events`,
           dotnet: {
             id: 'dotnet', name: '.NET', icon: '.N', stack: 'ASP.NET Core + Entity Framework Core',
             hero: 'Gere uma API C# organizada com controllers, DTOs e persistência Entity Framework.',
-            command: 'java -jar gonthera-cli-2.2.2.jar',
+            command: 'java -jar gonthera-cli-2.2.3.jar',
             highlights: [
               { title: 'Saída C# organizada', text: 'Entidades, DTOs, converters, repositories e controllers.' },
               { title: 'Controllers extensíveis', text: 'Actions virtuais e controllers abstratos opcionais.' },
               { title: 'Integrações opcionais', text: 'Entity Framework Core e RabbitMQ com registro em DI.' }
             ],
-            installTitle: 'Execute o Gonthera na raiz', installText: 'Use a versão 2.2.2 com .NET 10. Execute o JAR na raiz dos contratos .gonthera. Somente Generated é descartável; o código manual é preservado.', installLang: 'powershell',
+            installTitle: 'Execute o Gonthera na raiz', installText: 'Use a versão 2.2.3 com .NET 10. Execute o JAR na raiz dos contratos .gonthera. Somente Generated é descartável; o código manual é preservado.', installLang: 'powershell',
             install: `.\\gonthera-cli.exe --validate
 .\\gonthera-cli.exe
 
 # Alternativa multiplataforma
-java -jar gonthera-cli-2.2.2.jar --validate
-java -jar gonthera-cli-2.2.2.jar`,
+java -jar gonthera-cli-2.2.3.jar --validate
+java -jar gonthera-cli-2.2.3.jar`,
             commands: `.\\gonthera-cli.exe --validate
 .\\gonthera-cli.exe
 dotnet build CustomerService.slnx
@@ -678,8 +678,8 @@ app.Run();`,
           }
         },
         downloads: [
-          { platform: 'Windows', name: 'gonthera-cli.exe', icon: '⊞', size: '0,57 MiB', href: './downloads/2.2.2/gonthera-cli.exe', sha: 'b390d774378e1c39a687c27265f5af18d53905254c7044960cb59ca1ba8379c6' },
-          { platform: 'Multiplataforma', name: 'gonthera-cli-2.2.2.jar', icon: 'J', size: '0,51 MiB', href: './downloads/2.2.2/gonthera-cli-2.2.2.jar', sha: 'c690c7717190b3464a035975b8205992b648c4d267c866ecee8f26ca0648ad7f' }
+          { platform: 'Windows', name: 'gonthera-cli.exe', icon: '⊞', size: '0,57 MiB', href: './downloads/2.2.3/gonthera-cli.exe', sha: '11fcead8161adcc80356cf8b78d80f922a78a67e14490de58ea7f3be37ad1049' },
+          { platform: 'Multiplataforma', name: 'gonthera-cli-2.2.3.jar', icon: 'J', size: '0,51 MiB', href: './downloads/2.2.3/gonthera-cli-2.2.3.jar', sha: '5b2afe90dae3eb233e25a830e048aea5cb08a87d4ac4ddc8b2c1136f45dc57ea' }
         ]
       };
     },

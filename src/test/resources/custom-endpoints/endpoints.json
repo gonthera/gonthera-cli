@@ -1,0 +1,32 @@
+[
+  {
+    "methodName": "findItem",
+    "httpMethod": "GET",
+    "metadata": { "input": [{ "parameterName": "itemId", "parameterType": "integer" }], "output": [] }
+  },
+  {
+    "methodName": "createItem",
+    "httpMethod": "POST",
+    "metadata": { "input": [{ "parameterName": "quantity", "parameterType": "integer" }], "output": [] }
+  },
+  {
+    "methodName": "replaceItem",
+    "httpMethod": "PUT",
+    "grouper": "items",
+    "metadata": {
+      "input": [{ "parameterName": "quantity", "parameterType": "integer" }],
+      "output": [{ "parameterName": "quantity", "parameterType": "integer" }]
+    }
+  },
+  {
+    "methodName": "removeItem",
+    "httpMethod": "DELETE",
+    "grouper": "items",
+    "metadata": { "input": [{ "parameterName": "itemId", "parameterType": "integer" }], "output": [] }
+  },
+  {
+    "methodName": "resetItems",
+    "httpMethod": "PUT",
+    "metadata": { "input": [], "output": [] }
+  }
+]

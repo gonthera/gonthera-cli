@@ -1,4 +1,4 @@
-# Geração .NET 10 em camadas — Gonthera CLI 2.2.2
+# Geração .NET 10 em camadas — Gonthera CLI
 
 A versão 2.2.2 inclui a reestruturação iniciada na 2.2.1 e substitui a saída .NET `_gen` por uma
 solução com quatro projetos. `mainPackage` define o prefixo dos projetos e namespaces;
@@ -55,11 +55,11 @@ Crie `.gonthera/project.json` e os contratos modulares conforme o README:
 }
 ```
 
-Execute o JAR 2.2.2 na raiz dos contratos (após construir ou obter essa versão):
+Execute o JAR 2.2.3 na raiz dos contratos (após construir ou obter essa versão):
 
 ```bash
-java -jar gonthera-cli-2.2.2.jar --validate
-java -jar gonthera-cli-2.2.2.jar
+java -jar gonthera-cli-2.2.3.jar --validate
+java -jar gonthera-cli-2.2.3.jar
 dotnet build ExampleBackend.slnx
 ```
 

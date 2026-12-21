@@ -79,7 +79,10 @@ O legado `properties.json` permanece como último fallback. A prioridade é `.go
 - `messaging`: provedores de mensageria; atualmente, `RabbitMq`.
 - `authorization`: customização das classes Java `Authenticate` e `TenantConfiguration`.
 
-A versão atual é `br.com.smartverse:gonthera-cli:2.2.2`.
+A versão atual é `br.com.smartverse:gonthera-cli:2.2.3`. Os binários estão na
+[release 2.2.3](https://github.com/gonthera/gonthera-cli/releases/tag/v2.2.3).
+Se o plugin ainda não estiver no Maven Central, execute `mvn install` no checkout
+da tag `v2.2.3` para instalá-lo localmente.
 Desde a versão 2.2.0, os fontes Java são gerados em `target/generated-sources/gonthera`. A 2.2.2 também inclui a geração .NET 10 em camadas e a remoção das dependências sem uso de Spring/JPA e Log4j.
 Para gerar e compilar no mesmo build, adicione o plugin ao `pom.xml` do serviço consumidor **com o bloco `executions` abaixo**. Apenas declarar o plugin não executa a geração em `mvn compile` ou `mvn package`. Não é necessário configurar `repositories`, `pluginRepositories` ou credenciais para baixar o plugin.
 
@@ -91,7 +94,7 @@ Se estiver migrando de uma versão do MyMavenRepo, troque o `groupId` para `br.c
     <plugin>
       <groupId>br.com.smartverse</groupId>
       <artifactId>gonthera-cli</artifactId>
-      <version>2.2.2</version>
+      <version>2.2.3</version>
       <executions>
         <execution>
           <id>generate-gonthera-sources</id>
@@ -136,7 +139,7 @@ Com o executável ou JAR:
 
 ```bash
 gonthera-cli.exe --validate
-java -jar gonthera-cli-2.2.2.jar --validate
+java -jar gonthera-cli-2.2.3.jar --validate
 ```
 
 A validação isolada exige a pasta `.gonthera`, verifica a sintaxe e os tipos estruturais dos arquivos JSON, valida os campos obrigatórios e rejeita propriedades desconhecidas em qualquer nível. As coleções `entities`, `endpoints` e `enums` devem ser arrays; `messaging` deve ser objeto. A geração continua temporariamente compatível com `project.json` e `properties.json` na raiz e aplica as mesmas validações antes de alterar qualquer saída.
@@ -479,7 +482,7 @@ abaixo um exemplo da sintaxe:
 
 * methodName: nome do endpoint
 * grouper: Agrupador de primitivas(a mesma interface será implementado os metodos agrupados)
-* httpMethod: metodo do endpoint GET,POST
+* httpMethod: método do endpoint (`GET`, `POST`, `PUT` ou `DELETE`). `GET` e `DELETE` leem os parâmetros da query string; `POST` e `PUT` recebem JSON no corpo quando há entradas declaradas.
 * metadata:
   * input: parametros de entrada
     * parameterName: nome do parametro

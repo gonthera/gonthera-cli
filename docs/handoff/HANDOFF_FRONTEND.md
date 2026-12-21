@@ -278,7 +278,7 @@ Formato exportável:
 Regras:
 
 - `methodName`: obrigatório, único e em `lowerCamelCase`;
-- `httpMethod`: use `GET` para consulta e `POST` para envio de corpo;
+- `httpMethod`: `GET` e `DELETE` enviam os parâmetros na query string; `POST` e `PUT` enviam JSON no corpo quando houver entradas;
 - `grouper`: agrupa endpoints no .NET; use um nome estável ou `""`;
 - `metadata.anonymous`: `true` somente quando não exigir autenticação;
 - `metadata.input` e `metadata.output`: sempre devem existir, mesmo vazios;

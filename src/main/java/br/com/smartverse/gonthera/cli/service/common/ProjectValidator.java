@@ -178,8 +178,8 @@ public final class ProjectValidator {
             }
             required(endpoint.getMethodName(), path + ".methodName", errors);
             required(endpoint.getHttpMethod(), path + ".httpMethod", errors);
-            if (endpoint.getHttpMethod() != null && !endpoint.getHttpMethod().equals("GET") && !endpoint.getHttpMethod().equals("POST")) {
-                errors.add(path + ".httpMethod must be GET or POST");
+            if (endpoint.getHttpMethod() != null && !List.of("GET", "POST", "PUT", "DELETE").contains(endpoint.getHttpMethod())) {
+                errors.add(path + ".httpMethod must be GET, POST, PUT or DELETE");
             }
             if (endpoint.getMetadata() == null) {
                 errors.add(path + ".metadata is required");

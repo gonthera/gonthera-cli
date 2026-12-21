@@ -11,7 +11,7 @@ export type <<endpointName>>Handler = (input: <<endpointName>>Input, request: Re
 
 export function register<<endpointName>>Endpoint(router: Router, handler: <<endpointName>>Handler) {
   router.<<httpMethod>>('/<<methodName>>', async (request: Request, response: Response) => {
-    const input = (request.method === 'GET' ? request.query : request.body) as <<endpointName>>Input;
+    const input = <<inputSource>> as unknown as <<endpointName>>Input;
     const output = await handler(input, request);
     response.json(output ?? {});
   });

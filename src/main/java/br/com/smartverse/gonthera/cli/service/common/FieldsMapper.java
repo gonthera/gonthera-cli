@@ -74,6 +74,14 @@ public class FieldsMapper {
      * @return
      */
     public static String getFieldTypeDb(String type, EntityFields fields){
+        var output = getFieldTypeDb(type);
+        if(output.equals("integer") && fields.getMetadata() != null && fields.getMetadata().isKey()){
+            return "serial";
+        }
+        return output;
+    }
+
+    static String getFieldTypeDb(String type){
         var output = "";
         if(typeFieldsDatabase.isEmpty()){
             setFieldTypesDbMap();
@@ -81,7 +89,7 @@ public class FieldsMapper {
 
         var typePk = properties.getEntities().stream().filter(entity -> entity.getEntityName().equals(type)).findFirst().orElse(null);
         if(typePk != null){
-            var field = typePk.getEntityFields().stream().filter(item -> item.getMetadata().isKey()).findFirst().orElse(null);
+            var field = typePk.getEntityFields().stream().filter(item -> item.getMetadata() != null && item.getMetadata().isKey()).findFirst().orElse(null);
             if(field != null){
                 output = typeFieldsDatabase.getOrDefault(type,typeFieldsDatabase.getOrDefault(field.getFieldProperties().getFieldType(),""));
             }
@@ -93,11 +101,6 @@ public class FieldsMapper {
                 output = typeFieldsDatabase.getOrDefault(type,"uuid");
             }
 
-        }
-
-        // configuração especial para postgres, será alterado quando implementado geração pra sql server
-        if(output.equals("integer") && (fields.getMetadata() != null && fields.getMetadata().isKey())){
-            output = "serial";
         }
 
         return output;

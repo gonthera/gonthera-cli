@@ -12,4 +12,8 @@ public class Endpoints {
     private String grouper = "";
     private Metadata metadata;
     private Permissions permissions = new Permissions();
+
+    public boolean usesQueryParameters() {
+        return "GET".equals(httpMethod) || "DELETE".equals(httpMethod);
+    }
 }

@@ -496,10 +496,11 @@ o documento gerado.
 
 ## Endpoints customizados
 
-O gerador cria contratos TypeScript e estrutura de rota. GET recebe inputs como
-query params; POST recebe JSON. `grouper`, anonymous e permissions entram no OpenAPI,
+O gerador cria contratos TypeScript e estrutura de rota. `GET` e `DELETE` recebem
+parâmetros na query string; `POST` e `PUT` recebem JSON. `grouper`, anonymous e permissions entram no OpenAPI,
 mas autenticação e regra de negócio permanecem no consumidor. Inputs/outputs devem
-ser arrays, mesmo vazios.
+ser arrays, mesmo vazios. O handler recebe os valores da query como o Express os
+entrega, sem conversão automática de tipos.
 
 ## RabbitMQ Node
 

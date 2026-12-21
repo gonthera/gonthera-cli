@@ -413,7 +413,7 @@ Endpoint mínimo:
 }
 ```
 
-- Apenas `GET` e `POST` são validados.
+- São aceitos `GET`, `POST`, `PUT` e `DELETE`. Entradas de `GET` e `DELETE` vêm da query string; `POST` e `PUT` usam JSON no corpo.
 - `metadata.input` e `metadata.output` são arrays obrigatórios.
 - Java gera uma interface por endpoint e não usa `grouper` para agrupamento.
 - `requestdata`/`responsedata` ativam envelopes genéricos.

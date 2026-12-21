@@ -63,6 +63,7 @@ public class GenerateEndpoint {
                 .replace("<<inputFields>>", inputFields)
                 .replace("<<outputFields>>", outputFields)
                 .replace("<<httpMethod>>", method)
+                .replace("<<inputSource>>", endpoint.usesQueryParameters() ? "request.query" : "(request.body ?? {})")
                 .replace("<<methodName>>", endpoint.getMethodName());
     }
 

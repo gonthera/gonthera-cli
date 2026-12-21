@@ -146,36 +146,28 @@ public class GenerateEndpoint {
     }
 
     private static String setParameterInput(Endpoints endpoints, String fileName){
-        if(!validRequestOrResponseData(endpoints.getMetadata().getInput())){
-            var output = "";
-            if(endpoints.getHttpMethod().equals("POST")){
-                output = setRequest(endpoints).concat(firstCharacterUpperCase(fileName)+ "Input input");
-            } else {
-                AtomicReference<String> parameters = new AtomicReference<>("");
-                endpoints.getMetadata().getInput().forEach(item -> {
-                    var type = FieldsMapper.getFieldTypeDto(item.getParameterType());
-                    parameters.set(parameters.get().concat(String.format("%s %s, ",type, item.getParameterName())));
-                });
-                if(!parameters.get().isEmpty()){
-                    output = parameters.get().substring(0, parameters.get().length()-2);
-                }
-
-            }
-            return output;
-        } else {
-            return setRequest(endpoints).concat("RequestData input");
+        var input = endpoints.getMetadata().getInput();
+        if(input.isEmpty()){
+            return "";
         }
+        if(validRequestOrResponseData(input)){
+            return endpoints.usesQueryParameters() ? "[FromQuery] RequestData input" : "[FromBody] RequestData input";
+        }
+        if(!endpoints.usesQueryParameters()){
+            return "[FromBody] " + firstCharacterUpperCase(fileName) + "Input input";
+        }
+        return input.stream().map(parameter -> {
+            var type = FieldsMapper.getFieldTypeDto(parameter.getParameterType());
+            return "[FromQuery] " + (parameter.isList() ? "List<" + type + ">" : type) + " " + parameter.getParameterName();
+        }).collect(Collectors.joining(", "));
     }
 
     private static String setParameterOutput(Endpoints endpoints, String fileName){
-        if(!validRequestOrResponseData(endpoints.getMetadata().getInput())){
-            return !endpoints.getMetadata().getOutput().isEmpty() ? firstCharacterUpperCase(fileName)+ "Output" : "Void";
-        } else {
-            return !endpoints.getMetadata().getOutput().isEmpty() ?  "ResponseData" : "?";
+        if(endpoints.getMetadata().getOutput().isEmpty()){
+            return "IActionResult";
         }
-    }
-
-    private static String setRequest(Endpoints endpoints){
-        return endpoints.getMethodName().equals("GET") ? "[FromQuery] " : "[FromBody] ";
+        return validRequestOrResponseData(endpoints.getMetadata().getInput())
+                || validRequestOrResponseData(endpoints.getMetadata().getOutput())
+                ? "ResponseData" : firstCharacterUpperCase(fileName) + "Output";
     }
 }
