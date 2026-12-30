@@ -142,6 +142,8 @@ main { min-width: 0; grid-column: 2; overflow: hidden; }
 .content-aside { display: grid; gap: 14px; }.mini-card { padding: 20px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 13px; }.mini-card h3 { display: inline; margin-left: 8px; font-size: 15px; }.mini-card p { margin: 9px 0 0; color: var(--muted); font-size: 12px; }.mini-icon { width: 25px; height: 25px; display: inline-grid; place-items: center; color: var(--purple); background: #ebe8ff; border-radius: 7px; font-size: 10px; font-weight: 900; }
 .technology-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
 .technology-card { padding: 18px; background: var(--surface-soft); border: 1px solid var(--line); border-top: 3px solid var(--mint); border-radius: 13px; }
+.reference-index h1 { margin: 0; font-size: clamp(34px, 5vw, 54px); line-height: 1.1; letter-spacing: -.045em; }
+.reference-index .technology-card:hover, .reference-index .technology-card:focus-visible { border-color: var(--purple); }
 .technology-card.improving { border-top-color: var(--amber); background: #fffbf2; }
 .technology-card > div { display: flex; align-items: center; gap: 10px; }
 .technology-card > div p { display: flex; flex-direction: column; margin: 0; line-height: 1.25; }

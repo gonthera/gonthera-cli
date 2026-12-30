@@ -1,3 +1,7 @@
+## Portal de documentação
+
+- O GitHub Pages tem um índice de referências para IA com links para .NET, Java e Node.js, disponível no menu e na busca do portal.
+
 ## >2.2.4 - 30-12-2026
 
 ### Correções

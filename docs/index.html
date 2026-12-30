@@ -37,7 +37,7 @@
           <nav>
             <div v-for="group in navigation" :key="group.label" class="nav-group">
               <p>{{ group.label }}</p>
-              <a v-for="item in group.items" :key="item.id" :href="`#${item.id}`" :class="{ active: activeSection === item.id }" @click="mobileNavOpen = false">
+              <a v-for="item in group.items" :key="item.id" :href="item.href || `#${item.id}`" :class="{ active: activeSection === item.id }" @click="mobileNavOpen = false">
                 <span>{{ item.label }}</span><span v-if="item.badge" class="nav-badge">{{ item.badge }}</span>
               </a>
             </div>
@@ -206,7 +206,7 @@
     <div v-if="searchOpen" class="search-overlay" @click.self="closeSearch">
       <div class="search-modal" role="dialog" aria-modal="true" aria-label="Pesquisar na documentação">
         <div class="search-input-wrap"><span>⌕</span><input ref="searchInput" v-model="searchQuery" type="search" :placeholder="`Busque na documentação ${target.name}...`" @keydown.esc="closeSearch"><kbd>ESC</kbd></div>
-        <div class="search-results"><p v-if="!searchQuery" class="search-hint">Digite para pesquisar somente no conteúdo de {{ target.name }}.</p><a v-for="result in searchResults" :key="result.id" :href="`#${result.id}`" @click="closeSearch"><span>{{ result.group }}</span><strong>{{ result.label }}</strong><small>Ir para a seção →</small></a><p v-if="searchQuery && !searchResults.length" class="search-hint">Nenhuma seção encontrada para “{{ searchQuery }}”.</p></div>
+        <div class="search-results"><p v-if="!searchQuery" class="search-hint">Digite para pesquisar somente no conteúdo de {{ target.name }}.</p><a v-for="result in searchResults" :key="result.id" :href="result.href || `#${result.id}`" @click="closeSearch"><span>{{ result.group }}</span><strong>{{ result.label }}</strong><small>{{ result.href ? 'Abrir página' : 'Ir para a seção' }} →</small></a><p v-if="searchQuery && !searchResults.length" class="search-hint">Nenhuma seção encontrada para “{{ searchQuery }}”.</p></div>
       </div>
     </div>
     <div class="mobile-backdrop" @click="mobileNavOpen = false"></div>

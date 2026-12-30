@@ -46,7 +46,8 @@
           { label: 'Visão geral', items: [
             { id: 'inicio', label: 'Introdução' },
             { id: 'primeiros-passos', label: 'Primeiros passos' },
-            { id: 'configuracao', label: 'Configuração' }
+            { id: 'configuracao', label: 'Configuração' },
+            { id: 'ai-reference', label: 'Referência para IA', href: './ai-reference/' }
           ]},
           { label: 'Construindo', items: [
             { id: 'entidades', label: 'Entidades e saída' },
