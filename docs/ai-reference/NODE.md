@@ -1,4 +1,4 @@
-# Gonthera CLI 2.1.4 — Referência técnica para IA — Node.js
+# Gonthera CLI 2.2.4 — Referência técnica para IA — Node.js
 
 ## Finalidade e estado da implementação
 
@@ -9,7 +9,7 @@ consolidado no PostgreSQL.
 
 Fontes de verdade, em ordem:
 
-1. `src/main/java/com/gonthera/cli/service/node`;
+1. `src/main/java/br/com/smartverse/gonthera/cli/service/node`;
 2. `src/main/resources/xsd/node`;
 3. `service/common`, modelos compartilhados e testes Node;
 4. este arquivo;

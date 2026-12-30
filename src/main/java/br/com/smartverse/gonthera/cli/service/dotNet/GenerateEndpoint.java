@@ -101,18 +101,28 @@ public class GenerateEndpoint {
         AtomicReference<String> fields = new AtomicReference<>("");
         parameters.forEach(item -> {
             String tempField = fields.get();
-            String fieldType = FieldsMapper.getFieldTypeDto(item.getParameterType());
-
-            if(item.isList()){
-                fieldType = String.format("List<%s>",fieldType);
+            String fieldType = getParameterType(item);
+            if(item.isNullable() && !fieldType.endsWith("?")){
+                tempField += String.format("\n#nullable enable annotations\n        public %s? %s { get; set; }\n#nullable restore annotations",
+                        fieldType,item.getParameterName());
+            } else {
+                tempField += String.format("\n        public %s %s { get; set; }",fieldType,item.getParameterName());
             }
-            String field = String.format("\n        public %s %s { get; set; }",fieldType,item.getParameterName());
-            tempField += field;
             fields.set(tempField);
 
         });
 
         return fields.get();
+    }
+
+    private static String getParameterType(Parameters parameter){
+        String type = FieldsMapper.getFieldTypeDto(parameter.getParameterType());
+        String valueType = parameter.getValueType();
+        if("map".equals(parameter.getParameterType()) && valueType != null && !valueType.isBlank()){
+            String mappedValueType = "object".equals(valueType) ? valueType : FieldsMapper.getFieldTypeDto(valueType);
+            type = String.format("Dictionary<string, %s>",mappedValueType);
+        }
+        return parameter.isList() ? String.format("List<%s>",type) : type;
     }
 
     private static String loadModel(String type, String packageName,String className, String fields ) {
@@ -156,18 +166,18 @@ public class GenerateEndpoint {
         if(!endpoints.usesQueryParameters()){
             return "[FromBody] " + firstCharacterUpperCase(fileName) + "Input input";
         }
-        return input.stream().map(parameter -> {
-            var type = FieldsMapper.getFieldTypeDto(parameter.getParameterType());
-            return "[FromQuery] " + (parameter.isList() ? "List<" + type + ">" : type) + " " + parameter.getParameterName();
-        }).collect(Collectors.joining(", "));
+        return input.stream()
+                .map(parameter -> "[FromQuery] " + getParameterType(parameter) + " " + parameter.getParameterName())
+                .collect(Collectors.joining(", "));
     }
 
     private static String setParameterOutput(Endpoints endpoints, String fileName){
         if(endpoints.getMetadata().getOutput().isEmpty()){
-            return "IActionResult";
+            return endpoints.isActionResult() ? "System.Threading.Tasks.Task<IActionResult>" : "IActionResult";
         }
-        return validRequestOrResponseData(endpoints.getMetadata().getInput())
+        var type = validRequestOrResponseData(endpoints.getMetadata().getInput())
                 || validRequestOrResponseData(endpoints.getMetadata().getOutput())
                 ? "ResponseData" : firstCharacterUpperCase(fileName) + "Output";
+        return endpoints.isActionResult() ? "System.Threading.Tasks.Task<ActionResult<" + type + ">>" : type;
     }
 }

@@ -1,3 +1,19 @@
+## >2.2.4 - 30-12-2026
+
+### Correções
+
+- O gerador .NET emite `long`, `decimal`, `double`, `byte`, `byte[]` e `Dictionary<string, object>` para os tipos correspondentes.
+- O DDL PostgreSQL usa `bigint` para `long`, `bigserial` para chaves `long` autogeradas, `bytea` para `byte[]` e `jsonb` para `map`.
+
+### Endpoints .NET
+
+- `nullable: true` marca um campo anulável nos DTOs de endpoints. Parâmetros `map` aceitam `valueType` para tipar os valores do dicionário.
+- `actionResult: true` habilita `Task<ActionResult<T>>` com saída e `Task<IActionResult>` sem saída. O padrão `false` mantém a assinatura existente.
+
+### Documentação
+
+- Atualizei as referências técnicas, com exemplos de endpoints .NET e os tipos SQL da versão.
+
 ## >2.2.3 - 21-12-2026
 
 ### Novas funcionalidades

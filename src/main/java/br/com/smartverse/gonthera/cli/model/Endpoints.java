@@ -10,6 +10,7 @@ public class Endpoints {
     private String methodName;
     private String httpMethod;
     private String grouper = "";
+    private boolean actionResult = false;
     private Metadata metadata;
     private Permissions permissions = new Permissions();
 

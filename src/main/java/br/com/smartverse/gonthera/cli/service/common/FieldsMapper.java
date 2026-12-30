@@ -12,13 +12,13 @@ import static br.com.smartverse.gonthera.cli.service.common.Common.*;
 
 public class FieldsMapper {
 
-    private static Map<String,String> typeFields = new LinkedHashMap<>();
+    private static final Map<String,String> JAVA_FIELD_TYPES = setFieldTypesMap(Language.JAVA);
+    private static final Map<String,String> DOTNET_FIELD_TYPES = setFieldTypesMap(Language.DOTNET);
+    private static final Map<String,String> DEFAULT_FIELD_TYPES = setFieldTypesMap(null);
     private static Map<String,String> typeFieldsDatabase = new LinkedHashMap<>();
 
     public static String getFieldTypeEntity(String type){
-        if(typeFields.isEmpty()){
-            setFieldTypesMap();
-        }
+        var typeFields = getFieldTypesMap();
         if(properties.getEnums() != null && properties.getEnums().stream().anyMatch(e -> e.enumName.equalsIgnoreCase(type))){
             return typeFields.getOrDefault(type,firstCharacterUpperCase(type));
         }
@@ -26,17 +26,23 @@ public class FieldsMapper {
     }
 
     public static String getFieldTypeDto(String type){
-        if(typeFields.isEmpty()){
-            setFieldTypesMap();
-        }
+        var typeFields = getFieldTypesMap();
         if(properties.getEnums() != null && properties.getEnums().stream().anyMatch(e -> e.enumName.equalsIgnoreCase(type))){
             return typeFields.getOrDefault(type,firstCharacterUpperCase(type));
         }
         return typeFields.getOrDefault(type,firstCharacterUpperCase(type).concat("DTO"));
     }
 
-    private static void setFieldTypesMap(){
-        if(properties.getLanguage() == Language.JAVA){
+    private static Map<String,String> getFieldTypesMap(){
+        var language = properties.getLanguage();
+        if(language == Language.JAVA) return JAVA_FIELD_TYPES;
+        if(language == Language.DOTNET) return DOTNET_FIELD_TYPES;
+        return DEFAULT_FIELD_TYPES;
+    }
+
+    private static Map<String,String> setFieldTypesMap(Language language){
+        Map<String,String> typeFields = new LinkedHashMap<>();
+        if(language == Language.JAVA){
             typeFields.put("uuid","UUID");
             typeFields.put("string","String");
             typeFields.put("password","String");
@@ -49,7 +55,7 @@ public class FieldsMapper {
             typeFields.put("inputStream","InputStream");
             typeFields.put("map","Map<String, Object>");
         }
-        else if(properties.getLanguage() == Language.DOTNET){
+        else if(language == Language.DOTNET){
 
             typeFields.put("uuid","Guid?");
             typeFields.put("string","string");
@@ -65,6 +71,16 @@ public class FieldsMapper {
         typeFields.put("long","Long");
         typeFields.put("decimal","Double");
         typeFields.put("double","Double");
+
+        if(language == Language.DOTNET){
+            typeFields.put("long","long");
+            typeFields.put("decimal","decimal");
+            typeFields.put("double","double");
+            typeFields.put("byte","byte");
+            typeFields.put("byte[]","byte[]");
+            typeFields.put("map","Dictionary<string, object>");
+        }
+        return typeFields;
     }
 
     /**
@@ -75,8 +91,9 @@ public class FieldsMapper {
      */
     public static String getFieldTypeDb(String type, EntityFields fields){
         var output = getFieldTypeDb(type);
-        if(output.equals("integer") && fields.getMetadata() != null && fields.getMetadata().isKey()){
-            return "serial";
+        if(fields.getMetadata() != null && fields.getMetadata().isKey()){
+            if(output.equals("integer")) return "serial";
+            if(output.equals("bigint")) return "bigserial";
         }
         return output;
     }
@@ -116,9 +133,11 @@ public class FieldsMapper {
         typeFieldsDatabase.put("date","date");
         typeFieldsDatabase.put("int","integer");
         typeFieldsDatabase.put("integer","integer");
-        typeFieldsDatabase.put("long","integer");
+        typeFieldsDatabase.put("long","bigint");
         typeFieldsDatabase.put("decimal","numeric");
         typeFieldsDatabase.put("double","numeric");
+        typeFieldsDatabase.put("byte[]","bytea");
+        typeFieldsDatabase.put("map","jsonb");
     }
 
 

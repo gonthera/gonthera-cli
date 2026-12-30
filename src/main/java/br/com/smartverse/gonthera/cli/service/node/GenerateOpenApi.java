@@ -22,7 +22,7 @@ import static br.com.smartverse.gonthera.cli.service.node.NodeCommon.primaryKey;
 
 public final class GenerateOpenApi {
 
-    private static final String VERSION = "2.2.3";
+    private static final String VERSION = "2.2.4";
 
     private GenerateOpenApi() {
     }

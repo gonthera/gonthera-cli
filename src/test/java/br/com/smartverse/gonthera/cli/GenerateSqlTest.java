@@ -28,7 +28,13 @@ public class GenerateSqlTest {
                         + "{\"fieldName\":\"books\",\"fieldProperties\":{\"fieldType\":\"book\"},"
                         + "\"list\":true,\"relationShips\":{\"relationShip\":\"ManyToMany\"}}]},"
                         + "{\"entityName\":\"book\",\"entityFields\":["
-                        + "{\"fieldName\":\"bookCode\",\"fieldProperties\":{\"fieldType\":\"uuid\"},\"metadata\":{\"key\":true}}]}]}",
+                        + "{\"fieldName\":\"bookCode\",\"fieldProperties\":{\"fieldType\":\"uuid\"},\"metadata\":{\"key\":true}},"
+                        + "{\"fieldName\":\"edition\",\"fieldProperties\":{\"fieldType\":\"edition\"},\"relationShips\":{\"relationShip\":\"ManyToOne\"}},"
+                        + "{\"fieldName\":\"copyCount\",\"fieldProperties\":{\"fieldType\":\"long\"}},"
+                        + "{\"fieldName\":\"cover\",\"fieldProperties\":{\"fieldType\":\"byte[]\"}},"
+                        + "{\"fieldName\":\"details\",\"fieldProperties\":{\"fieldType\":\"map\"}}]},"
+                        + "{\"entityName\":\"edition\",\"entityFields\":["
+                        + "{\"fieldName\":\"editionCode\",\"fieldProperties\":{\"fieldType\":\"long\"},\"metadata\":{\"key\":true}}]}]}",
                 Properties.class);
         project.setLanguage(Language.JAVA);
 
@@ -48,6 +54,11 @@ public class GenerateSqlTest {
         assertTrue(sql, sql.contains("author_code serial"));
         assertTrue(sql, sql.contains("author_id integer,"));
         assertTrue(sql, sql.contains("book_id uuid,"));
+        assertTrue(sql, sql.contains("edition_code bigserial"));
+        assertTrue(sql, sql.contains("edition bigint"));
+        assertTrue(sql, sql.contains("copy_count bigint"));
+        assertTrue(sql, sql.contains("cover bytea"));
+        assertTrue(sql, sql.contains("details jsonb"));
         assertTrue(sql, sql.contains("FOREIGN KEY (author_id) REFERENCES book_authors(author_code)"));
         assertTrue(sql, sql.contains("FOREIGN KEY (book_id) REFERENCES book(book_code)"));
         assertFalse(sql, sql.contains("FOREIGN KEY (books)"));

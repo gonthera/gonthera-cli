@@ -111,7 +111,7 @@ O Maven Central é o repositório padrão do Maven. Adicione este plugin dentro 
 <plugin>
   <groupId>br.com.smartverse</groupId>
   <artifactId>gonthera-cli</artifactId>
-  <version>2.2.3</version>
+  <version>2.2.4</version>
   <executions>
     <execution>
       <id>generate-gonthera-sources</id>
@@ -124,13 +124,13 @@ O Maven Central é o repositório padrão do Maven. Adicione este plugin dentro 
 </plugin>
 ```
 
-Se a 2.2.3 ainda não estiver disponível no Maven Central, use o JAR da release
-ou execute `mvn install` no checkout da tag `v2.2.3` para instalar o plugin localmente.
+Se a 2.2.4 ainda não estiver disponível no Maven Central, use o JAR da release
+ou execute `mvn install` no checkout da tag `v2.2.4` para instalar o plugin localmente.
 
 O bloco `executions` é necessário para integrar a geração ao build: apenas declarar
 o plugin não faz o goal rodar em `mvn clean compile`. Na 2.2.0, a geração também
 registra `target/generated-sources/gonthera` como raiz dos fontes Java nessa mesma
-execução do Maven. O exemplo usa a versão 2.2.3. Para migrar da 2.1.4, siga as instruções de remoção
+execução do Maven. O exemplo usa a versão 2.2.4. Para migrar da 2.1.4, siga as instruções de remoção
 das fontes antigas e atualização de imports descritas no README.
 
 Não é necessário configurar `repositories`, `pluginRepositories` ou credenciais
@@ -147,7 +147,7 @@ mvn gonthera-cli:generate-sources
 Também é possível executar usando as coordenadas completas:
 
 ```bash
-mvn br.com.smartverse:gonthera-cli:2.2.3:validate
+mvn br.com.smartverse:gonthera-cli:2.2.4:validate
 ```
 
 O `mainPackage` dos projetos consumidores continua sendo o pacote da aplicação

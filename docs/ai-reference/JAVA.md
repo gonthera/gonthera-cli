@@ -1,4 +1,4 @@
-# Gonthera CLI 2.2.0 (em desenvolvimento) — Referência técnica para IA — Java
+# Gonthera CLI 2.2.4 — Referência técnica para IA — Java
 
 ## Finalidade e status
 
@@ -38,7 +38,9 @@ Node; o fluxo Java continua direcionado a PostgreSQL.
 - O lado proprietário usa `bidirectional: false`; o inverso usa
   `bidirectional: true` e `mappedBy`.
 - A chave JSON de permissões continua escrita `premissions` por compatibilidade.
-- O arquivo SQL se chama `postgree.sql`, inclusive com essa grafia.
+- O arquivo SQL se chama `postgree.sql`, inclusive com essa grafia. Na 2.2.4,
+  `long` gera `bigint` e a chave primária autogerada usa `bigserial`.
+  FKs para essas chaves usam `bigint`. `byte[]` gera `bytea` e `map` gera `jsonb`.
 
 ## Execução e resolução da configuração
 

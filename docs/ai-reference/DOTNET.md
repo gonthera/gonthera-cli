@@ -1,30 +1,41 @@
-# Gonthera CLI .NET 10 — referência técnica, 2.2.1 em desenvolvimento
+# Gonthera CLI 2.2.4 — Referência técnica para IA — .NET 10
 
-Leia [o guia de geração .NET](../DOTNET.md) para o contrato atualizado de saída,
-customização, DI, dependências e migração. Esta referência substitui o layout `_gen`
-da 2.1.4. Configuração JSON, tipos e regras de relacionamento permanecem nos modelos,
-validadores e templates como fontes de verdade.
+## Finalidade e status
 
-## Implementação
+Esta referência cobre o alvo `DOTNET` para serviços ASP.NET Core com EF Core 10 e
+PostgreSQL. A saída é uma solução em quatro projetos, não o layout legado `_gen`.
+Use [o guia de geração .NET](../DOTNET.md) para migrar projetos existentes.
 
-- `service/dotNet/GenerateDotNet` renderiza os templates em `target/gonthera-dotnet-staging`.
-- `service/dotNet/DotNetProjectLayout` distribui os fontes nas quatro camadas e cria scaffolds ausentes.
-- Templates em `src/main/resources/xsd/dotnet` definem bases de service/controller/contexto, arquivos manuais e `.csproj`.
-- Não coloque código de negócio em `Generated`; toda essa saída é apagada na regeneração.
-- Nunca sobrescreva customizações, arquivos de projeto ou `Program.cs` existentes.
-- Teste regeneração, preservação das customizações e compilação com SDK .NET 10.
-- Teste a DI resolvendo as classes concretas customizadas, incluindo overrides de service e repository.
-- Classes removidas dos contratos podem deixar arquivos manuais que precisam de revisão pelo consumidor.
-- Não reintroduza dependências de `DataOnBackend`, `DBMigrator` ou `ApiDbContext` externo.
+Em caso de divergência, confira `GenerateDotNet`, `DotNetProjectLayout`, os templates
+em `src/main/resources/xsd/dotnet` e os testes de geração. Os contratos JSON são
+validados pelos modelos e validadores compartilhados.
 
-## Contratos preservados
+## Invariantes
 
-A configuração `.gonthera` e a validação estrutural continuam compartilhadas com os
-outros alvos. Os contratos de campos, relacionamentos, endpoints e RabbitMQ permanecem
-no [README](../../README.md). O CRUD mantém os métodos e consultas existentes; a
-mudança desta versão é a separação de responsabilidades e a fronteira de customização.
-Paginação/filtros continuam no repository de infraestrutura; não prometa novos
-operadores ou alteração de semântica. Autenticação, migrations e produção são manuais.
+- Nunca edite arquivos em `Generated` ou em `target/gonthera-dotnet-staging`.
+- Preserve `Program.cs`, arquivos de projeto, classes concretas e arquivos `.Custom.cs`.
+  O gerador só cria esses arquivos quando não existem.
+- Use os namespaces das camadas, sem o segmento `Generated`.
+- Não reintroduza dependências de `DataOnBackend`, `DBMigrator` ou de um contexto externo.
+- Autenticação, migrations, configuração de produção e regras de negócio pertencem ao consumidor.
+
+## Execução
+
+Pré-requisitos: Java 11+ para o JAR, SDK .NET 10 para a solução gerada e PostgreSQL
+para executar operações de persistência. Na raiz do serviço, com os contratos
+abaixo em `.gonthera` e o JAR da 2.2.4 disponível:
+
+```bash
+java -jar gonthera-cli-2.2.4.jar --validate
+java -jar gonthera-cli-2.2.4.jar
+dotnet build CustomerBackend.slnx
+dotnet run --project CustomerBackend.Api -- --urls http://localhost:5080
+```
+
+`--validate` não gera nem apaga fontes. Para testar o CRUD, configure
+`ConnectionStrings__Default` no ambiente ou `ConnectionStrings:Default` na
+configuração do projeto Api. O bootstrap usa Npgsql, registra os controllers e
+mapeia as rotas; não cria nem migra as tabelas automaticamente.
 
 ## Configuração modular
 
@@ -41,7 +52,7 @@ operadores ou alteração de semântica. Autenticação, migrations e produção
 
 ```json
 {
-  "mainPackage": "CustomerService",
+  "mainPackage": "CustomerBackend",
   "projectName": "customer-service",
   "language": "DOTNET"
 }
@@ -50,12 +61,14 @@ operadores ou alteração de semântica. Autenticação, migrations e produção
 Os arquivos de coleções contêm arrays diretamente. Arquivos separados sobrescrevem
 apenas suas seções. Não adicione `database`: o validador rejeita esse objeto quando
 a linguagem não é Node. `authorization.json` configura classes exclusivas do Java.
+Evite que `mainPackage` coincida com um tipo gerado: para a entidade `customer`,
+`mainPackage: "CustomerService"` colide com a classe `CustomerService` no registro de DI.
 
 No formato único:
 
 ```json
 {
-  "mainPackage": "CustomerService",
+  "mainPackage": "CustomerBackend",
   "projectName": "customer-service",
   "language": "DOTNET",
   "entities": [],
@@ -66,44 +79,42 @@ No formato único:
 
 ## Contrato de entidade
 
+Exemplo para `.gonthera/entities.json`:
+
 ```json
-{
-  "comment": "Cadastro de clientes",
-  "entityName": "customer",
-  "tableName": "customer",
-  "classExtends": "",
-  "generateDefaultControllers": true,
-  "controllerAbstract": false,
-  "serviceAbstract": false,
-  "onlyDTO": false,
-  "entityFields": [
-    {
-      "comment": "Identificador",
-      "fieldName": "id",
-      "list": false,
-      "fieldProperties": {
-        "fieldType": "uuid",
-        "required": true,
-        "valueDefault": ""
+[
+  {
+    "entityName": "customer",
+    "tableName": "customer",
+    "generateDefaultControllers": true,
+    "entityFields": [
+      {
+        "fieldName": "id",
+        "fieldProperties": { "fieldType": "uuid" },
+        "metadata": { "nullable": false, "key": true }
       },
-      "metadata": {
-        "nullable": false,
-        "key": true
+      {
+        "fieldName": "name",
+        "fieldProperties": { "fieldType": "string" },
+        "metadata": { "nullable": false, "key": false }
       }
-    }
-  ]
-}
+    ]
+  }
+]
 ```
 
 Semântica relevante:
 
-- `entityName`: base de Entity, DTO, Repository e Controller.
-- `tableName`: tabela PostgreSQL; omissão pode derivar snake_case.
-- `generateDefaultControllers`: padrão `true`.
-- `controllerAbstract`: padrão `false`; apenas afeta o Controller.
-- `serviceAbstract`: Java-only; não gera Service C#.
-- `onlyDTO`: existe no modelo, mas o fluxo .NET atual ainda gera outros artefatos;
-  não prometa comportamento Java neste alvo.
+- `entityName`: base da Entity, DTO, Repository, Service e Controller.
+- `tableName`: nome da tabela, derivado de `entityName` se omitido. A rota do CRUD usa `entityName`.
+- Declare exatamente um campo com `metadata.key: true`. Para persistência, use
+  `fieldName: "id"` nas PKs: o repository gerado consulta a propriedade `Id`.
+- `generateDefaultControllers: false` desativa o controller, não o restante da persistência.
+- `controllerAbstract: true` deixa também o scaffold abstrato. Crie um controller
+  concreto manual para expor as rotas. O padrão é `false`.
+- `serviceAbstract` é exclusivo do Java. No .NET, o gerador cria a base abstrata
+  e o service concreto customizável independentemente dessa opção.
+- `onlyDTO: true` gera o DTO, sem entidade persistida, repository, service ou controller.
 - `classExtends`: não é aplicado de forma confiável.
 
 Aliases `generateDefaultHandlers` e `handlerAbstract` são aceitos com warning; nomes
@@ -117,19 +128,55 @@ novos prevalecem. O par antigo `Handler/HandlerImpl` não é mais gerado.
 | `string`, `password` | `string` | `varchar` |
 | `datetime`, `date` | `DateTime` | `timestamp` / `date` |
 | `int` | `int?` | `integer`, PK pode virar `serial` |
-| `integer` | `int` | `integer` |
-| `long` | `Long` no mapper compartilhado | `integer` no SQL atual |
-| `decimal`, `double` | `Double` | `numeric` |
+| `integer` | `int` | `integer`, PK pode virar `serial` |
+| `long` | `long` | `bigint`, PK usa `bigserial` |
+| `decimal` | `decimal` | `numeric` |
+| `double` | `double` | `numeric` |
 | `boolean` | `bool` | `boolean` |
+| `byte` | `byte` | |
+| `byte[]` | `byte[]` | `bytea` |
+| `map` | `Dictionary<string, object>` | `jsonb` |
 
-Tipos `byte`, `byte[]`, `inputStream` e `map` não possuem suporte .NET confiável.
-Um tipo não primitivo/não enum é tratado como outra Entity/DTO. Enums são
-reconhecidos sem diferenciar caixa no mapper, mas o parser de filtro usa
-`Enum.Parse` com comportamento próprio.
+Uma referência a entidade gera o tipo Entity ou DTO correspondente. O mapper
+reconhece enums ignorando a diferença entre maiúsculas e minúsculas.
+Na persistência de dicionários, confira também a configuração de mapeamento JSON
+do EF Core/Npgsql no projeto consumidor.
 
-O mapeamento nullable possui condições legadas frágeis; sempre compile uma fixture
-com campos opcionais/obrigatórios após alterar tipos.
+## Pipeline e arquivos gerados
 
+`GenerateDotNet` renderiza os templates em `target/gonthera-dotnet-staging`.
+`DotNetProjectLayout` organiza o resultado a partir de `mainPackage`:
+
+| Projeto | Em `Generated` | Pontos de extensão manuais |
+| --- | --- | --- |
+| `CustomerBackend.Domain` | Entidades e enums | Partials de entidades |
+| `CustomerBackend.Application` | DTOs, converters, contratos de repository, bases de service e DTOs de endpoints | Partials de DTOs e services concretos |
+| `CustomerBackend.Infrastructure` | Bases de repository, `CustomDbContext`, DI e RabbitMQ opcional | Repositories concretos, `ApiDbContext` e implementação de mensageria |
+| `CustomerBackend.Api` | Bases dos controllers CRUD e primitives de endpoints customizados | `Program.cs`, controllers concretos e implementações dos primitives |
+
+Cada projeto tem seu próprio `.csproj` e a raiz recebe `CustomerBackend.slnx`.
+`static/` contém `postgree.sql`, `properties.json` e `resources.json`; não é publicado
+automaticamente como conteúdo HTTP.
+
+## Arquitetura CRUD e DI
+
+`CustomerController` → `CustomerService` → `ICustomerRepository` →
+`CustomerRepository` → `ApiDbContext`. O service usa o converter para transformar
+DTOs em entities e vice-versa. A listagem retorna `ResponseData` do repository.
+
+| Método e rota | Operação do scaffold |
+| --- | --- |
+| `GET /customer` | Listagem com `RequestData` na query string |
+| `GET /customer/{id}` | Consulta por ID |
+| `POST /customer` | Criação com DTO JSON |
+| `PUT /customer/{id}` | Atualização com DTO JSON; o repository padrão atualiza a partir do objeto convertido, então mantenha também o ID no DTO |
+| `DELETE /customer/{id}` | Exclusão, com resposta `200` e campos `message` e `id` |
+| `POST /customer/import` | Itera a lista de DTOs e chama o service; não implica transação atômica do lote |
+
+`AddGeneratedInfrastructure()` registra repositories concretos por interface e
+services concretos por tipo. Sobrescreva os métodos `virtual` nas classes manuais
+para validação e regras de negócio. O scaffold não define um tratamento uniforme
+para registros inexistentes. Valide e trate esses casos na aplicação.
 
 ## Paginação e ResponseData
 
@@ -207,11 +254,188 @@ Java/C# possuem geração de relações mais antiga e permissiva que a validaç�
 específica do Node. Sempre gere e compile fixtures com OneToOne, OneToMany,
 ManyToOne, ManyToMany e autorrelações antes de aceitar mudanças.
 
-Lazy loading depende de `UseLazyLoadingProxies()` no DbContext atual. Isso influencia
-serialização, ciclos e consultas; use DTOConverter, não retorne Entity diretamente.
+O bootstrap não habilita `UseLazyLoadingProxies()`. Projete o carregamento de
+navegações e teste o modelo EF e as consultas; não suponha que `fetchType` do JSON
+habilite lazy loading. Use DTOs em vez de retornar entidades diretamente.
 
 ## DTOConverter
 
-O Controller usa métodos estáticos `ToEntity` e `ToDTO`. Customizações devem ficar
-fora de `Generated` ou ser incorporadas ao template. Não edite converter gerado, pois o
-diretório será apagado. Avalie cuidadosamente nullable, coleções e ciclos em relações.
+O service gerado usa métodos estáticos `ToEntity` e `ToDTO`. Para uma conversão
+específica, implemente-a no código manual da Application e use-a na sobrescrita
+do service. Avalie nulabilidade, coleções e ciclos em relações.
+
+## Endpoints customizados
+
+Defina os contratos em `.gonthera/endpoints.json`. O nome em `methodName` define a
+rota na raiz da API. `grouper` agrupa as assinaturas numa classe `*Primitive`;
+não adiciona prefixo à URL. Use `""` para gerar uma classe por endpoint.
+
+| `httpMethod` | Origem de `metadata.input` |
+| --- | --- |
+| `GET`, `DELETE` | Query string, com `[FromQuery]` |
+| `POST`, `PUT` | JSON no corpo, com `[FromBody]` e DTO de entrada |
+
+`metadata.input` e `metadata.output` são arrays, inclusive quando vazios. Sem
+entrada, a assinatura não recebe argumento. O retorno depende de `actionResult`,
+uma propriedade booleana do endpoint. A implementação do controller escolhe o
+status HTTP.
+
+| `actionResult` | Com saída | Sem saída |
+| --- | --- | --- |
+| Omitido ou `false` | `XxxOutput` ou `ResponseData` | `IActionResult` |
+| `true` | `Task<ActionResult<XxxOutput>>` ou `Task<ActionResult<ResponseData>>` | `Task<IActionResult>` |
+
+Nos DTOs de entrada e saída, declare `nullable: true` no parâmetro para gerar
+`?`. Se `list: true` estiver presente, a anotação é aplicada à lista. Em
+parâmetros `map`, `valueType` declara o tipo dos valores. Quando omitido,
+o valor é `object`.
+
+```json
+[
+  {
+    "methodName": "normalizeCustomerName",
+    "httpMethod": "PUT",
+    "grouper": "customerActions",
+    "metadata": {
+      "input": [{ "parameterName": "name", "parameterType": "string" }],
+      "output": [{ "parameterName": "name", "parameterType": "string" }]
+    }
+  },
+  {
+    "methodName": "removeCustomerDraft",
+    "httpMethod": "DELETE",
+    "grouper": "customerActions",
+    "metadata": {
+      "input": [{ "parameterName": "draftId", "parameterType": "integer" }],
+      "output": []
+    }
+  }
+]
+```
+
+O gerador cria `CustomerActionsPrimitive` na Api e os DTOs na Application.
+Implemente os métodos em `CustomerBackend.Api/Controllers/CustomerActionsController.cs`,
+fora de `Generated`:
+
+```csharp
+using CustomerBackend.Api.Endpoints;
+using CustomerBackend.Application.Endpoints;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CustomerBackend.Api.Controllers;
+
+public sealed class CustomerActionsController : CustomerActionsPrimitive
+{
+    public override NormalizeCustomerNameOutput NormalizeCustomerName(NormalizeCustomerNameInput input)
+        => new() { name = input.name.Trim() };
+
+    public override IActionResult RemoveCustomerDraft(int draftId)
+        => draftId > 0 ? NoContent() : BadRequest();
+}
+```
+
+O exemplo só demonstra binding e resposta; não persiste nem exclui dados.
+Com a API rodando na porta `5080`, teste:
+
+```bash
+curl -i -X PUT http://localhost:5080/normalizeCustomerName \
+  -H 'Content-Type: application/json' -d '{"name":"  Ana  "}'
+curl -i -X DELETE 'http://localhost:5080/removeCustomerDraft?draftId=42'
+```
+
+### Retorno assíncrono por endpoint
+
+Inclua o objeto abaixo no array de `endpoints.json`.
+
+```json
+{
+  "methodName": "readClubStructure",
+  "httpMethod": "GET",
+  "actionResult": true,
+  "metadata": {
+    "input": [{ "parameterName": "clubId", "parameterType": "long" }],
+    "output": [
+      { "parameterName": "Id", "parameterType": "long" },
+      { "parameterName": "Capacity", "parameterType": "long", "nullable": true },
+      { "parameterName": "Labels", "parameterType": "map", "valueType": "string" }
+    ]
+  }
+}
+```
+
+O controller pode retornar o DTO ou um resultado como `NotFound()`,
+`Forbid()` ou `Conflict()`. Neste exemplo, a consulta é simulada.
+
+```csharp
+using CustomerBackend.Api.Endpoints;
+using CustomerBackend.Application.Endpoints;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CustomerBackend.Api.Controllers;
+
+public sealed class ClubStructureController : ReadClubStructurePrimitive
+{
+    public override Task<ActionResult<ReadClubStructureOutput>> ReadClubStructure(long clubId)
+    {
+        ActionResult<ReadClubStructureOutput> result = clubId == 42
+            ? new ReadClubStructureOutput
+            {
+                Id = clubId,
+                Capacity = null,
+                Labels = new() { ["section"] = "principal" }
+            }
+            : NotFound();
+        return Task.FromResult(result);
+    }
+}
+```
+
+`metadata.anonymous: true` emite `[AllowAnonymous]`. Configure autenticação,
+autorização e políticas no consumidor; o gerador não aplica as permissões do
+JSON por conta própria.
+
+## Banco, SQL e schema
+
+`database.provider` não é aceito no alvo .NET: o scaffold configura PostgreSQL
+com EF Core/Npgsql. Use migrations revisadas do serviço ou confira a adequação de
+`static/postgree.sql` antes de aplicá-lo. O arquivo é DDL completo, não migration
+incremental. Desde a 2.2.3, as FKs de tabelas de junção usam os tipos base das PKs
+referenciadas, sem auto incremento; confira no EF o nome e o tipo das colunas.
+
+O `ApiDbContext` recebe opções por DI. A base usa o schema `public` por padrão e
+expõe um gancho partial para configuração de modelo. Isso não configura
+multitenancy: resolução do tenant, isolamento, seleção de schema e cache de modelo
+por tenant são decisões do consumidor.
+
+## RabbitMQ
+
+Quando `messaging.RabbitMq` contém canais `pub` ou `sub`, o gerador cria
+configuração, publishers e/ou bases de subscribers em Infrastructure e adiciona
+o cliente RabbitMQ 6.8.1 ao projeto novo. Configure uma subclasse de `RabbitConfig`
+com `[RabbitExchange("customer.events")]`, implemente subscribers concretos e
+registre configuração, publishers e serviços hospedados no bootstrap manual.
+Para os publishers gerados, o helper é
+`AddRabbitMessaging.AddRabbitMessagingGenerate(builder.Services)`. Credenciais,
+bindings e comportamento de consumo devem ser configurados e testados no serviço.
+
+## Checklist de validação
+
+1. Rode `--validate`, regenere e compile a solução com o SDK .NET 10.
+2. Regenere de novo e confirme que as classes manuais, o `Program.cs` e os
+   `.csproj` foram preservados.
+3. Teste o CRUD e o modelo EF no PostgreSQL, incluindo chaves, nulabilidade,
+   filtros, paginação e os relacionamentos usados pelo serviço.
+4. Para endpoints customizados, teste as rotas e os verbos reais: JSON no
+   `PUT`, query no `DELETE` e status definidos na implementação.
+5. Confirme que a DI resolve as implementações concretas e que a autenticação e
+   a mensageria, se usadas, estão configuradas pelo consumidor.
+
+O serviço irmão `dotnet-test-service` tem um teste de regeneração e uma suíte HTTP
+com SQLite temporário. Execute na raiz desse serviço, apontando para o JAR desejado:
+
+```bash
+GONTHERA_JAR=../gonthera-cli/docs/downloads/2.2.4/gonthera-cli-2.2.4.jar python3 test.py
+```
+
+Esse teste exercita a composição do serviço e o CRUD, mas não valida o DDL
+PostgreSQL, isolamento por tenant nem o transporte RabbitMQ.

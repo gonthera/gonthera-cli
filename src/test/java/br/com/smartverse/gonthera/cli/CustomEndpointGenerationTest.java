@@ -48,6 +48,30 @@ public class CustomEndpointGenerationTest {
     }
 
     @Test
+    public void generatesOptInAspNetResultsAndNullableOutputTypes() throws Exception {
+        Path root = generate(Language.DOTNET, "ExampleBackend", "["
+                + "{\"methodName\":\"readClub\",\"httpMethod\":\"GET\",\"actionResult\":true,\"metadata\":{\"input\":[],\"output\":["
+                + "{\"parameterName\":\"Id\",\"parameterType\":\"long\",\"nullable\":true},"
+                + "{\"parameterName\":\"ExternalId\",\"parameterType\":\"uuid\",\"nullable\":true},"
+                + "{\"parameterName\":\"Price\",\"parameterType\":\"decimal\"},"
+                + "{\"parameterName\":\"Score\",\"parameterType\":\"double\"},"
+                + "{\"parameterName\":\"Flag\",\"parameterType\":\"byte\"},"
+                + "{\"parameterName\":\"Data\",\"parameterType\":\"byte[]\"},"
+                + "{\"parameterName\":\"Info\",\"parameterType\":\"map\"},"
+                + "{\"parameterName\":\"Labels\",\"parameterType\":\"map\",\"valueType\":\"string\",\"list\":true,\"nullable\":true}]}},"
+                + "{\"methodName\":\"resetClub\",\"httpMethod\":\"POST\",\"actionResult\":true,\"metadata\":{\"input\":[]}},"
+                + "{\"methodName\":\"listClubs\",\"httpMethod\":\"GET\",\"actionResult\":true,\"metadata\":{\"input\":[],"
+                + "\"output\":[{\"parameterName\":\"Result\",\"parameterType\":\"ResponseData\"}]}}]");
+        Path primitives = root.resolve("ExampleBackend.Api/Generated/Endpoints");
+        assertContains(primitives.resolve("ReadClubPrimitive.cs"), "Task<ActionResult<ReadClubOutput>> ReadClub()");
+        assertContains(primitives.resolve("ResetClubPrimitive.cs"), "Task<IActionResult> ResetClub()");
+        assertContains(primitives.resolve("ListClubsPrimitive.cs"), "Task<ActionResult<ResponseData>> ListClubs()");
+        assertContains(root.resolve("ExampleBackend.Application/Generated/Endpoints/ReadClubOutput.cs"),
+                "long? Id", "Guid? ExternalId", "decimal Price", "double Score", "byte Flag", "byte[] Data",
+                "Dictionary<string, object> Info", "List<Dictionary<string, string>>? Labels");
+    }
+
+    @Test
     public void generatesExpressRoutesAndMatchingOpenApi() throws Exception {
         Path generated = generate(Language.NODE, "example-backend").resolve("src/generated");
 
@@ -73,12 +97,16 @@ public class CustomEndpointGenerationTest {
     }
 
     private Path generate(Language language, String mainPackage) throws Exception {
+        return generate(language, mainPackage, Files.readString(Path.of("src/test/resources/custom-endpoints/endpoints.json")));
+    }
+
+    private Path generate(Language language, String mainPackage, String endpoints) throws Exception {
         Path root = output.getRoot().toPath();
         Path configuration = Files.createDirectory(root.resolve(".gonthera"));
         Files.writeString(configuration.resolve("project.json"), String.format(
                 "{\"mainPackage\":\"%s\",\"projectName\":\"custom-endpoints\",\"language\":\"%s\",\"entities\":[],\"enums\":[]}",
                 mainPackage, language));
-        Files.copy(Path.of("src/test/resources/custom-endpoints/endpoints.json"), configuration.resolve("endpoints.json"));
+        Files.writeString(configuration.resolve("endpoints.json"), endpoints);
         String previousDirectory = System.getProperty("user.dir");
         Properties previousProperties = Common.properties;
         Path previousResourcePath = Common.resourcePath;

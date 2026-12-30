@@ -55,11 +55,11 @@ Crie `.gonthera/project.json` e os contratos modulares conforme o README:
 }
 ```
 
-Execute o JAR 2.2.3 na raiz dos contratos (após construir ou obter essa versão):
+Execute o JAR 2.2.4 na raiz dos contratos (após construir ou obter essa versão):
 
 ```bash
-java -jar gonthera-cli-2.2.3.jar --validate
-java -jar gonthera-cli-2.2.3.jar
+java -jar gonthera-cli-2.2.4.jar --validate
+java -jar gonthera-cli-2.2.4.jar
 dotnet build ExampleBackend.slnx
 ```
 
